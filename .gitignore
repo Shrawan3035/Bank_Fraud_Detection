@@ -1,0 +1,24 @@
+# Dataset files
+Fraud.csv
+data.csv
+
+# Trained model files
+*.pkl
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment files
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
