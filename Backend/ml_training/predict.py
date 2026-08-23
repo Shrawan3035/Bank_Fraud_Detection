@@ -19,7 +19,7 @@ night_hours = model_artifact["night_hours"]
 max_train_amount = model_artifact.get("max_train_amount", 1e9)
 
 def prepare_features(data: dict) -> pd.DataFrame:
-        hour = int(data["step"])
+    hour = int(data["step"])
     amount = float(data["amount"])
     tx_type = data["type"]
     old_bal_orig = float(data["oldbalanceOrg"])
@@ -58,7 +58,7 @@ def prepare_features(data: dict) -> pd.DataFrame:
     return df
 
 def predict_transaction(data: dict) -> dict:
-        input_df = prepare_features(data)
+    input_df = prepare_features(data)
     fraud_prob = float(model.predict_proba(input_df)[0, 1])
     is_fraud = fraud_prob >= threshold
 
