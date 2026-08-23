@@ -1,109 +1,63 @@
-# Bank Fraud Detection
+# Bank Fraud Detection System: ML-Based Transaction Risk Analytics
 
-A machine learning project for detecting fraudulent financial transactions using transaction details such as amount, transaction type, time, and account balance changes.
+An enterprise-grade financial security platform. Leveraging machine learning models (XGBoost), historical transaction logs, dynamic feature engineering, and a reactive MERN-stack dashboard to assess real-time transaction risk, flag anomalies, and optimize manual review processes.
 
-## Project Overview
+---
 
-The project uses a dataset containing more than **6.3 million financial transactions**.  
-The goal is to classify each transaction as:
+## Executive Summary
+The Bank Fraud Detection System is designed to solve real-time financial security and risk management needs. By utilizing an optimized XGBoost classification model trained on millions of transaction records, the platform captures and analyzes absolute monetary transfers and accounting anomalies. The ingestion pipeline processes raw transaction inputs through an Express.js API, invokes Python-based predictive inference, and pushes live risk assessments to a high-performance React dashboard, enabling sub-second tracking and dynamic fraud alerting.
 
-- **0 - Not Fraud**
-- **1 - Fraud**
+---
 
-The dataset is highly imbalanced because fraudulent transactions are very rare compared with normal transactions.
+## System Architecture
 
-## Tools Used
-
-- Python
-- Pandas
-- Scikit-learn
-- XGBoost
-- Matplotlib
-- Seaborn
-
-## Project Workflow
-
-1. Load and understand the transaction dataset
-2. Perform data cleaning and exploratory data analysis
-3. Check missing values and transaction patterns
-4. Create useful features from the existing data
-5. Handle the imbalanced fraud dataset using class weighting
-6. Split the data into training and testing sets
-7. Train multiple classification models
-8. Compare the models and select the final model
-
-## Feature Engineering
-
-Some useful features created during the project include:
-
-- **Sender balance change** - difference between the sender's balance before and after a transaction
-- **Receiver balance change** - difference between the receiver's balance before and after a transaction
-- **Transaction hour** - derived from the transaction time step
-- **Night transaction flag** - identifies transactions occurring during selected night hours
-- **High-amount transaction flag** - identifies transactions in the top 1% by amount
-- **Log-transformed amount** - reduces the effect of very large transaction values
-- **Encoded transaction type** - converts transaction categories into numerical form for model training
-
-## Handling Class Imbalance
-
-Fraud cases are much fewer than normal transactions.
-
-Instead of creating additional fraud records, the project gives the fraud class more importance during model training:
-
-- Logistic Regression - `class_weight='balanced'`
-- Random Forest - `class_weight='balanced'`
-- XGBoost - `scale_pos_weight`
-
-A stratified train-test split is also used so that the fraud ratio remains similar in both training and testing data.
-
-## Models Compared
-
-The following classification models were trained and compared:
-
-- Logistic Regression
-- Random Forest
-- XGBoost
-
-**XGBoost** was selected as the final model for fraud prediction.
-
-## Dataset
-
-The project uses a large financial transaction dataset with more than **6.3 million records**.
-
-The dataset file is not included in this repository because of its large size.  
-Use the dataset source referenced in the project notebook or assignment document.
-
-## Repository Structure
+The platform utilizes a decoupled Machine Learning inference and web presentation design:
 
 ```text
-Bank-Fraud-Prediction/
-│
-├── Analysis.ipynb       # Complete data analysis and machine learning workflow
-├── README.md            # Project documentation
-├── requirements.txt     # Python dependencies (recommended)
-└── .gitignore           # Files that should not be uploaded to GitHub (recommended)
+                  +-----------------------------------+
+                  |          React Frontend           |
+                  |     (Vite + React + CSS)          |
+                  +-----------------+-----------------+
+                                    ^
+                                    | REST API (JSON)
+                                    v
+                  +-----------------+-----------------+
+                  |       Node.js Express Server      |
+                  +--------+-----------------+--------+
+                           |                 ^
+      Spawns inference     |                 | JSON Result
+      child process        v                 |
+                  +--------+--------+--------+--------+
+                  |  Python Prediction Pipeline       |
+                  |          (predict.py)             |
+                  +-----------------+-----------------+
+                                    ^
+                                    | Loads Artifact
+                                    v
+                  +-----------------+-----------------+
+                  |    XGBoost Unified Artifact       |
+                  |   (best_fraud_model_v2.pkl)       |
+                  +-----------------------------------+
 ```
 
-## How to Run
+### Decoupled Service Components
+* **Fidelity Dashboard (Frontend/)**: A responsive React SPA engineered with Vite and vanilla CSS styling. Dynamically visualizes three-tier transaction risk assessments (Low Risk, Suspicious, High Risk) based on real-time probabilities.
+* **API Gateway & Telemetry Broker (Backend/)**: Node.js Express server administering validation logic, bounds checking for anomalous inputs, and spawning Python child processes for machine learning inference.
+* **Predictive Inference Engine (Backend/ml_training/)**: Python pipeline that receives JSON payloads, engineered features (e.g. accounting errors, hour-of-day flags), and generates raw probability scores via the XGBoost artifact.
+* **Persistence Layer (Artifacts)**: Scalable machine learning artifacts generated via comprehensive Jupyter notebooks and automated retraining scripts (`retrain_model.py`).
 
-1. Clone the repository.
-2. Install the required Python libraries.
-3. Download the dataset and place it in the expected location.
-4. Open `Analysis.ipynb` in Jupyter Notebook or VS Code.
-5. Run the notebook cells in order.
+---
 
-## Key Learning
+## Functional Specifications
 
-This project demonstrates an end-to-end machine learning workflow including:
+### 1. High-Fidelity Risk Canvas Tracking
+Implements an interactive visual risk indicator. Real-time probability scores received from the Python inference engine are scaled proportionally to threshold boundaries, rendering smooth, live indicators of transaction risk tiers (Safe, Review, Fraud).
 
-- Data cleaning
-- Exploratory data analysis
-- Feature engineering
-- Handling class imbalance
-- Training classification models
-- Comparing multiple machine learning models
-- Fraud prediction using XGBoost
+### 2. Stream-Based ML Inference Pipeline
+Ingests transaction data packets from the React UI over the `/api/predict` endpoint. Raw user inputs are validated, converted into engineered features (like `sender_error` and `receiver_error`), and fed directly into the XGBoost model to ensure minimal latency.
 
-## Final Outcome
+### 3. Historical Analytics & Model Tuning
+Aggregates time-series financial data (`Fraud.csv`) to compile dataset-wide analytics. Uses a strict stratified train/val/test split to select optimal decision thresholds that achieve >90% recall while maximizing precision against heavily imbalanced financial data.
 
-The project builds a machine learning-based fraud detection system and selects **XGBoost** as the final model after comparing it with Logistic Regression and Random Forest.
+### 4. Event-Driven Alerting Engine
+Monitors live probability scores against pre-configured decision thresholds (e.g., 90.08%). If limits are exceeded, or if input amounts grossly violate out-of-distribution training limits, the backend triggers real-time alerts and manual review recommendations to the user dashboard for immediate response.

@@ -1,24 +1,29 @@
-# Dataset files
 Fraud.csv
-data.csv
+Backend/ml_training/Fraud.csv
 
-# Trained model files
-*.pkl
 
-# Python cache
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+.Python
 
-# Jupyter
 .ipynb_checkpoints/
 
-# Virtual environments
 .venv/
 venv/
+env/
 
-# Environment files
+node_modules/
+Frontend/node_modules/
+Backend/node_modules/
+npm-debug.log*
+
+Frontend/dist/
+Frontend/.vite/
+
 .env
+.env.local
 
-# OS files
 .DS_Store
 Thumbs.db
