@@ -27,3 +27,14 @@ Frontend/.vite/
 
 .DS_Store
 Thumbs.db
+
+# Java / Maven
+target/
+Backend/target/
+*.class
+*.jar
+*.war
+.idea/
+*.iml
+.vscode/
+.vs/
